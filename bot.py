@@ -237,9 +237,8 @@ async def cmd_share(message: Message) -> None:
     bot_url = f"https://t.me/{username}"
     text = (
         "📤 <b>Поделиться планировщиком с другом</b>\n\n"
-        f"Прямая ссылка на бота:\n<code>{html.escape(bot_url)}</code>\n\n"
-        "Нажми на кнопку ниже, чтобы сразу выбрать контакт в Telegram и отправить приглашение, "
-        "или просто скопируй ссылку выше!"
+        f"Нажми на ссылку, чтобы скопировать:\n<code>{html.escape(bot_url)}</code>\n\n"
+        "Или нажми кнопку ниже — сразу откроется выбор контактов в Telegram!"
     )
     await send_tracked(message, text, reply_markup=share_bot_inline_kb(username))
 

@@ -154,6 +154,5 @@ def share_bot_inline_kb(bot_username: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="📨 Отправить другу в Telegram", url=share_url)],
-            [InlineKeyboardButton(text="🔗 Открыть ссылку на бота", url=bot_url)],
         ]
     )
