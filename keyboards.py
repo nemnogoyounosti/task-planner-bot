@@ -33,6 +33,7 @@ def main_menu_kb() -> ReplyKeyboardMarkup:
             ],
             [
                 KeyboardButton(text="❓ Помощь"),
+                KeyboardButton(text="📤 Поделиться ботом"),
             ],
         ],
         resize_keyboard=True,
@@ -136,5 +137,23 @@ def reminder_inline_kb(task_id: int) -> InlineKeyboardMarkup:
                     callback_data=TaskAction(action="del", task_id=task_id, filter_mode="reminder").pack(),
                 ),
             ]
+        ]
+    )
+
+
+def share_bot_inline_kb(bot_username: str) -> InlineKeyboardMarkup:
+    """Кнопка для мгновенной пересылки ссылки на бота друзьям внутри Telegram."""
+    from urllib.parse import quote
+
+    bot_url = f"https://t.me/{bot_username}"
+    share_text = (
+        "Попробуй классного AI-планировщика дел! "
+        "Понимает голосовые и текст, сам сортирует задачи по календарю и присылает напоминания."
+    )
+    share_url = f"https://t.me/share/url?url={quote(bot_url, safe='')}&text={quote(share_text, safe='')}"
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="📨 Отправить другу в Telegram", url=share_url)],
+            [InlineKeyboardButton(text="🔗 Открыть ссылку на бота", url=bot_url)],
         ]
     )

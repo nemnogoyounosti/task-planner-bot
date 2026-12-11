@@ -22,6 +22,7 @@ from keyboards import (
     done_inline_kb,
     main_menu_kb,
     reminder_inline_kb,
+    share_bot_inline_kb,
     tasks_inline_kb,
 )
 
@@ -142,6 +143,7 @@ async def setup_bot_profile(bot: Bot) -> None:
                 BotCommand(command="done", description="✅ Выполненные задачи и возврат"),
                 BotCommand(command="summary", description="🤖 AI-сводка дня"),
                 BotCommand(command="reset", description="🧹 Очистить чат и память диалога"),
+                BotCommand(command="share", description="📤 Поделиться ссылкой на бота"),
                 BotCommand(command="help", description="❓ Подробная инструкция по всем функциям"),
             ]
         )
@@ -221,9 +223,25 @@ async def cmd_help(message: Message) -> None:
         "<b>7. Сводка дня, вопросы и очистка чата 🤖</b>\n"
         "• <b>«🤖 Сводка дня»</b> — AI выберет главные дела на сейчас.\n"
         "• Можешь просто спросить: <i>«С чего мне лучше начать?»</i> — бот ответит с учётом твоих задач.\n"
-        "• <b>«🧹 Очистить чат»</b> (/reset) — уберёт переписку и очистит память диалога, <b>не удаляя твои задачи</b>."
+        "• <b>«🧹 Очистить чат»</b> (/reset) — уберёт переписку и очистит память диалога, <b>не удаляя твои задачи</b>.\n"
+        "• <b>«📤 Поделиться ботом»</b> (/share) — выдаст готовую ссылку и кнопку, чтобы в один клик отправить бота другу."
     )
     await send_tracked(message, text, reply_markup=main_menu_kb())
+
+
+@router.message(Command("share"))
+@router.message(F.text == "📤 Поделиться ботом")
+async def cmd_share(message: Message) -> None:
+    me = await message.bot.get_me()
+    username = me.username or ""
+    bot_url = f"https://t.me/{username}"
+    text = (
+        "📤 <b>Поделиться планировщиком с другом</b>\n\n"
+        f"Прямая ссылка на бота:\n<code>{html.escape(bot_url)}</code>\n\n"
+        "Нажми на кнопку ниже, чтобы сразу выбрать контакт в Telegram и отправить приглашение, "
+        "или просто скопируй ссылку выше!"
+    )
+    await send_tracked(message, text, reply_markup=share_bot_inline_kb(username))
 
 
 @router.message(Command("tasks"))
