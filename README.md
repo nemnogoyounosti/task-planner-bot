@@ -23,7 +23,7 @@
 - **Python 3.12**
 - **aiogram 3** — асинхронный фреймворк для Telegram Bot API (`Router`, `CallbackData`, `F`-фильтры)
 - **google-genai** (`gemini-3.5-flash-lite`) — структурированный JSON-вывод через **Pydantic** (`response_schema`) + нативное распознавание голосовых сообщений
-- **aiosqlite (SQLite)** — асинхронное хранение задач, истории диалога (память контекста) и ID сообщений для очистки чата
+- **PostgreSQL (`asyncpg`) + SQLite (`aiosqlite`)** — вечное облачное хранение задач и истории диалога (Neon / Supabase) с автоматическим fallback на локальный SQLite
 - **python-dotenv** — управление переменными окружения
 
 ---
@@ -81,7 +81,7 @@
 ## ☁️ Деплой 24/7 (Render / Koyeb / Railway / Docker)
 
 В проект уже добавлены `Dockerfile`, поддержка часового пояса (`TZ_OFFSET_HOURS`) и встроенный HTTP healthcheck (`GET /health` на порту `PORT`):
-- **Render.com (бесплатный Web Service):** подключите этот GitHub-репозиторий, выберите Runtime `Docker` (или Python: Build `pip install -r requirements.txt`, Start `python bot.py`), добавьте в Environment Variables ключи `TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `TZ_OFFSET_HOURS=7`.
+- **Render.com (бесплатный Web Service) + Neon.tech (бесплатный PostgreSQL):** подключите этот GitHub-репозиторий, выберите Runtime `Docker`, добавьте в Environment Variables ключи `TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `TZ_OFFSET_HOURS=7` и `DATABASE_URL` (строка подключения из Neon/Supabase). Все задачи будут храниться в облачной PostgreSQL вечно и не пропадут при перезапусках.
 - **Docker / VPS:**
   ```bash
   docker build -t task-planner-bot .

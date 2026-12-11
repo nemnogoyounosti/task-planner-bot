@@ -14,7 +14,10 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 TZ_OFFSET_HOURS = int(os.getenv("TZ_OFFSET_HOURS", "7"))
 LOCAL_TZ = timezone(timedelta(hours=TZ_OFFSET_HOURS))
 
-# Путь к базе (на сервере с диском можно переопределить через DB_PATH)
+# Облачная база PostgreSQL (Neon / Supabase). Если не задана — используется локальный SQLite.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+# Путь к локальной базе SQLite (если DATABASE_URL не задан)
 DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "tasks.db")))
 
 # Порт для встроенного healthcheck (Render / Koyeb / Railway задают PORT автоматически)

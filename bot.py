@@ -526,6 +526,7 @@ async def main() -> None:
         reminder_task.cancel()
         if health_runner is not None:
             await health_runner.cleanup()
+        await db.close_db()
 
 
 if __name__ == "__main__":
