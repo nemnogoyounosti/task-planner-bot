@@ -68,12 +68,25 @@
    TELEGRAM_BOT_TOKEN=ваш_токен_от_BotFather
    GEMINI_API_KEY=ваш_ключ_Google_AI_Studio
    GEMINI_MODEL=gemini-3.5-flash-lite
+   TZ_OFFSET_HOURS=7
    ```
 
 4. **Запустите бота:**
    ```bash
    python bot.py
    ```
+
+---
+
+## ☁️ Деплой 24/7 (Render / Koyeb / Railway / Docker)
+
+В проект уже добавлены `Dockerfile`, поддержка часового пояса (`TZ_OFFSET_HOURS`) и встроенный HTTP healthcheck (`GET /health` на порту `PORT`):
+- **Render.com (бесплатный Web Service):** подключите этот GitHub-репозиторий, выберите Runtime `Docker` (или Python: Build `pip install -r requirements.txt`, Start `python bot.py`), добавьте в Environment Variables ключи `TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `TZ_OFFSET_HOURS=7`.
+- **Docker / VPS:**
+  ```bash
+  docker build -t task-planner-bot .
+  docker run -d --restart unless-stopped --env-file .env task-planner-bot
+  ```
 
 ---
 

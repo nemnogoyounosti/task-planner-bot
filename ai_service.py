@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from config import GEMINI_API_KEY, GEMINI_MODEL
+from config import GEMINI_API_KEY, GEMINI_MODEL, now_local
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
@@ -137,7 +137,7 @@ SYSTEM_PROMPT = """Ты — умный личный AI-ассистент по �
 
 def _build_calendar_hint() -> str:
     """Строит точный календарный справочник: текущая дата, ближайшие дни недели и опорные интервалы."""
-    now = datetime.now()
+    now = now_local()
     lines = [
         f"АКТУАЛЬНАЯ ДАТА И ВРЕМЯ: {now.strftime('%Y-%m-%d %H:%M')} "
         f"({WEEKDAYS_RU[now.weekday()]}, {MONTHS_RU[now.month]} {now.year} года)",
@@ -168,7 +168,7 @@ def _fix_single_date(due_at: str | None, deadline: str | None) -> tuple[str | No
     if not due_at:
         return due_at, deadline
 
-    today = datetime.now().date()
+    today = now_local().date()
     raw = due_at.strip()
     try:
         parsed = datetime.strptime(raw[:16], "%Y-%m-%d %H:%M")

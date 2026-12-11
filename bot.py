@@ -5,6 +5,7 @@ import logging
 from datetime import datetime
 from typing import Any
 
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ChatAction, ParseMode
@@ -14,7 +15,7 @@ from aiogram.types import BotCommand, CallbackQuery, Message
 
 import ai_service
 import db
-from config import TELEGRAM_BOT_TOKEN
+from config import PORT, TELEGRAM_BOT_TOKEN, now_local
 from keyboards import (
     FilterAction,
     TaskAction,
@@ -67,7 +68,7 @@ def _is_overdue(due_at: str | None) -> bool:
         return False
     try:
         dt = datetime.strptime(due_at[:16], "%Y-%m-%d %H:%M")
-        return dt < datetime.now()
+        return dt < now_local()
     except ValueError:
         return False
 
@@ -483,6 +484,24 @@ async def handle_text(message: Message) -> None:
         await send_tracked(message, "Что-то пошло не так при обращении к AI. Попробуй ещё раз.")
 
 
+async def start_healthcheck_server(port: int) -> web.AppRunner:
+    """Лёгкий HTTP-сервер для облачных платформ (Render / Koyeb / Railway), которым нужен открытый PORT."""
+    app = web.Application()
+
+    async def handle_health(_request: web.Request) -> web.Response:
+        return web.Response(text="OK: AI Task Planner Bot is running")
+
+    app.router.add_get("/", handle_health)
+    app.router.add_get("/health", handle_health)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, host="0.0.0.0", port=port)
+    await site.start()
+    logger.info("Healthcheck HTTP-сервер запущен на порту %s", port)
+    return runner
+
+
 async def main() -> None:
     await db.init_db()
     bot = Bot(
@@ -494,6 +513,10 @@ async def main() -> None:
     dp = Dispatcher()
     dp.include_router(router)
 
+    health_runner: web.AppRunner | None = None
+    if PORT > 0:
+        health_runner = await start_healthcheck_server(PORT)
+
     reminder_task = asyncio.create_task(reminder_loop(bot))
     try:
         me = await bot.get_me()
@@ -501,6 +524,8 @@ async def main() -> None:
         await dp.start_polling(bot)
     finally:
         reminder_task.cancel()
+        if health_runner is not None:
+            await health_runner.cleanup()
 
 
 if __name__ == "__main__":

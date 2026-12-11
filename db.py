@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from typing import Any
 import aiosqlite
 
-from config import DB_PATH
+from config import DB_PATH, now_local
 
 RECURRENCE_LABELS = {
     "daily": "каждый день",
@@ -22,7 +22,7 @@ def _add_months(dt: datetime, months: int) -> datetime:
 
 def compute_next_occurrence(due_at: str | None, recurrence: str) -> tuple[str, str]:
     """Вычисляет следующую дату (due_at, deadline) для повторяющейся задачи."""
-    now = datetime.now()
+    now = now_local()
     base = now.replace(hour=23, minute=59, second=0, microsecond=0)
     if due_at:
         try:
@@ -113,7 +113,7 @@ async def add_task(
     recurrence: str | None = None,
 ) -> int:
     """Добавляет новую задачу и возвращает её внутренний ID."""
-    now = datetime.now().isoformat(timespec="seconds")
+    now = now_local().isoformat(timespec="seconds")
     rec = recurrence if recurrence in ("daily", "weekly", "monthly") else None
     async with aiosqlite.connect(DB_PATH) as db:
         cursor = await db.execute(
@@ -186,11 +186,11 @@ async def get_tasks(
         params: list[Any] = [user_id, 1 if done else 0]
 
         if not done and filter_mode == "today":
-            end_of_today = datetime.now().strftime("%Y-%m-%d 23:59")
+            end_of_today = now_local().strftime("%Y-%m-%d 23:59")
             where_extra = " AND due_at IS NOT NULL AND due_at != '' AND due_at <= ?"
             params.append(end_of_today)
         elif not done and filter_mode == "week":
-            end_of_week = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d 23:59")
+            end_of_week = (now_local() + timedelta(days=7)).strftime("%Y-%m-%d 23:59")
             where_extra = " AND due_at IS NOT NULL AND due_at != '' AND due_at <= ?"
             params.append(end_of_week)
 
@@ -225,7 +225,7 @@ async def mark_task_done(user_id: int, task_id: int) -> tuple[bool, str | None]:
     Если задача повторяющаяся, автоматически создаёт следующую на новый срок.
     Возвращает (успех, следующий_срок_если_повторяющаяся).
     """
-    now = datetime.now().isoformat(timespec="seconds")
+    now = now_local().isoformat(timespec="seconds")
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -295,7 +295,7 @@ async def get_due_reminders(lead_minutes: int = 15) -> list[dict[str, Any]]:
     Возвращает активные задачи с точным временем (не 23:59),
     до которых осталось <= lead_minutes минут и напоминание ещё не отправлялось.
     """
-    now = datetime.now()
+    now = now_local()
     soon_str = (now + timedelta(minutes=lead_minutes)).strftime("%Y-%m-%d %H:%M")
     # Не шлём ночные напоминания по давно просроченным (старше 24 часов), только актуальные
     min_str = (now - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M")
@@ -330,7 +330,7 @@ async def mark_reminded(task_id: int) -> None:
 
 async def save_message(user_id: int, role: str, content: str) -> None:
     """Сохраняет сообщение в историю диалога (память контекста)."""
-    now = datetime.now().isoformat(timespec="seconds")
+    now = now_local().isoformat(timespec="seconds")
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute(
             """
